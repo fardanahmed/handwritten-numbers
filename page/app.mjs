@@ -1,14 +1,16 @@
 import { load } from './reader.mjs';
 
-// Below this a person should look. In my test that was one number in ten, and 23 of 1,680 were still wrong.
+// Below this a person should look. The README says what that catches and what it misses.
 const SURE = 0.98;
-const paper = document.querySelector('#paper');
-const said = document.querySelector('#read');
+const find = (name) => document.querySelector(name);
+const paper = find('#paper');
+const said = find('#read');
 const ink = paper.getContext('2d');
 let strokes = [];
 let current;
 let waiting;
 let reader;
+// Goes up with every new stroke and with "Clear", so that a late answer to an old number is dropped.
 let turn = 0;
 
 function draw() {
@@ -17,7 +19,7 @@ function draw() {
   paper.width = width * sharp;
   paper.height = height * sharp;
   ink.scale(sharp, sharp);
-  ink.lineWidth = Math.max(4, height / 40);
+  ink.lineWidth = Math.max(6, height / 55);
   ink.lineCap = ink.lineJoin = 'round';
   ink.strokeStyle = getComputedStyle(paper).color;
   for (const stroke of strokes) {
@@ -27,25 +29,57 @@ function draw() {
   }
 }
 
-const start = () => load((percent) => (said.textContent = `Getting the reader, ${percent} %`));
+function say(...lines) {
+  said.replaceChildren(
+    ...lines.map(([name, text]) => {
+      const line = document.createElement('p');
+      line.className = name;
+      line.textContent = text;
+      return line;
+    }),
+  );
+}
+
+function start() {
+  reader ??= load((percent) => say(['', `Getting the reader, ${percent} %`]));
+  // read() tells the visitor. Without this the browser reports the same thing a second time.
+  reader.catch(() => {});
+}
 
 async function read() {
-  if (!strokes.length) return;
-  const mine = ++turn;
+  const mine = turn;
   try {
-    const { text, sure } = await (await (reader ??= start()))(strokes);
+    const { text, sure } = await (await reader)(strokes);
     if (mine !== turn) return;
-    if (!text) said.textContent = 'It sees no digit.';
-    else {
-      const big = document.createElement('strong');
-      big.textContent = text;
-      const percent = Math.floor(sure * 100);
-      said.replaceChildren(big, ` ${percent} % sure. `, sure >= SURE ? 'It would go through without a check.' : 'A person should look at this one.');
-    }
+    if (!text) return say(['', 'It sees no digit there.']);
+    said.style.setProperty('--digits', Math.max(4, text.length));
+    // Never 100 %: it isn't.
+    const percent = Math.min(99, Math.floor(sure * 100));
+    const last = sure >= SURE ? ['then', 'Nobody would check this one. Is it right?'] : ['then look', 'A person should look at this one.'];
+    say(['', 'It read'], ['number', text], ['sure', sure >= SURE ? `${percent} % sure.` : `Only ${percent} % sure.`], last);
   } catch {
     reader = undefined;
-    if (mine === turn) said.textContent = 'The reader did not load. Write again to try once more.';
+    if (mine === turn) say(['', 'The reader did not load. Write once more to try again.']);
   }
+}
+
+function begin() {
+  clearTimeout(waiting);
+  turn++;
+  find('.empty').hidden = true;
+  find('#clear').hidden = false;
+  start();
+}
+
+function clear() {
+  clearTimeout(waiting);
+  turn++;
+  strokes = [];
+  current = undefined;
+  find('.empty').hidden = false;
+  find('#clear').hidden = true;
+  say();
+  draw();
 }
 
 const at = (event) => {
@@ -56,12 +90,9 @@ const at = (event) => {
 paper.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button) return;
   paper.setPointerCapture(event.pointerId);
-  clearTimeout(waiting);
+  begin();
   current = [at(event)];
   strokes.push(current);
-  reader ??= start();
-  // read() says what went wrong. Without this the browser reports it a second time.
-  reader.catch(() => {});
   draw();
 });
 paper.addEventListener('pointermove', (event) => {
@@ -72,35 +103,44 @@ paper.addEventListener('pointermove', (event) => {
   draw();
 });
 for (const end of ['pointerup', 'pointercancel']) {
-  paper.addEventListener(end, () => {
-    if (!current) return;
+  paper.addEventListener(end, (event) => {
+    if (!current || !event.isPrimary) return;
     current = undefined;
     // Long enough to begin the next digit.
-    waiting = setTimeout(read, 500);
+    waiting = setTimeout(read, 600);
   });
 }
 
-function clear() {
-  clearTimeout(waiting);
-  turn++;
-  strokes = [];
-  current = undefined;
-  draw();
-}
-document.querySelector('#clear').addEventListener('click', () => {
+find('#clear').addEventListener('click', () => {
   clear();
-  said.textContent = '';
+  find('#example').focus({ preventScroll: true });
 });
-document.querySelector('#example').addEventListener('click', async () => {
-  clear();
+
+// A number that somebody wrote on a tablet, drawn the way it was written.
+find('#example').addEventListener('click', async () => {
+  begin();
+  const mine = turn;
   const examples = await (await fetch('examples.json')).json();
-  const { width, height } = paper.getBoundingClientRect();
+  if (mine !== turn) return;
   const one = examples[Math.floor(Math.random() * examples.length)];
-  const wide = Math.max(...one.flat().map((p) => p[0]));
-  const high = Math.max(...one.flat().map((p) => p[1]));
-  const scale = Math.min((width * 0.8) / wide, (height * 0.6) / high);
-  strokes = one.map((s) => s.map(([x, y]) => [x * scale + (width - wide * scale) / 2, y * scale + (height - high * scale) / 2]));
-  draw();
-  read();
+  const { width, height } = paper.getBoundingClientRect();
+  const [wide, high] = [0, 1].map((i) => Math.max(...one.flat().map((point) => point[i])));
+  const scale = Math.min((width * 0.7) / wide, (height * 0.4) / high);
+  // It stands on the line, which is at 68 % of the height.
+  const place = ([x, y]) => [x * scale + (width - wide * scale) / 2, (y - high) * scale + height * 0.66];
+  const all = one.flat().length;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const began = performance.now();
+  const step = (now) => {
+    if (mine !== turn) return;
+    let left = still ? all : Math.min(all, Math.ceil(((now - began) / 1400) * all));
+    const done = left === all;
+    strokes = one.map((stroke) => stroke.slice(0, Math.max(0, (left -= stroke.length) + stroke.length)).map(place)).filter((stroke) => stroke.length);
+    draw();
+    if (done) read();
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 });
+
 new ResizeObserver(draw).observe(paper);

@@ -21,7 +21,7 @@ for (const engine of engines) {
     page.on('request', (request) => asked.push(request));
     const read = async () => {
       await page.waitForFunction(() => /% sure/.test(document.querySelector('#read').textContent), null, { timeout: 60_000 });
-      return page.locator('#read strong').textContent();
+      return page.locator('.number').textContent();
     };
     await page.goto(address);
     assert(!asked.some((r) => /wasm|onnx/.test(r.url())), 'the reader must not load before somebody writes');

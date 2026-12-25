@@ -3,25 +3,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Can a program read your handwritten numbers? Try it</title>
-<meta name="description" content="Write a number with your finger or the mouse. A free program in your browser reads it and says how sure it is. Nothing you write is sent anywhere.">
+<meta name="description" content="Write a number with the mouse or a finger. A free program in your browser reads it and says how sure it is. What you write stays on your screen.">
+<meta name="theme-color" content="#ffa64d">
 <link rel="canonical" href="https://fardanahmed.github.io/handwritten-numbers/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Write a number. Can a program read it?">
+<meta property="og:description" content="Try it with the mouse or a finger. The program says how sure it is, and when a person should look.">
+<meta property="og:url" content="https://fardanahmed.github.io/handwritten-numbers/">
+<meta property="og:image" content="https://fardanahmed.github.io/handwritten-numbers/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
 
 <main>
-  <h1>Write a number. Can a program read it?</h1>
-  <p>Use your finger, a pen or the mouse.</p>
-  <canvas id="paper" aria-label="Field to write a number in"></canvas>
-  <p>
-    <button id="clear" type="button">Clear</button>
-    <button id="example" type="button">Write one for me</button>
-  </p>
-  <p id="read" role="status">The reader starts with your first stroke, about 10 MB.</p>
-  <p>
-    I gave the same program 1,680 numbers from 60 paper forms. It read 1,580 of them right.
-    <a href="https://github.com/fardanahmed/handwritten-numbers">How I tested it</a>
-  </p>
-  <p>Do you get paper forms like that? <a href="https://fardanahmed.github.io/paper-forms-to-data/">I turn them into data.</a></p>
-  <p>It knows only digits, and takes a letter for the digit that looks most like it. What you write stays in this tab.</p>
+  <section class="try">
+    <h1>Write a number. <span>Can a program read it?</span></h1>
+    <div class="field">
+      <canvas id="paper">A field to write in with the mouse, a finger or a pen.</canvas>
+      <div class="empty">
+        <p>Write a number here<i>, with the mouse or a finger</i>. <span>It is read when you stop.</span></p>
+        <button id="example" type="button">Show me one instead</button>
+      </div>
+      <button id="clear" type="button" hidden>Clear</button>
+    </div>
+    <div id="read" role="status"></div>
+  </section>
+
+  <section class="wrong">
+    <div>
+      <h2>Sure, and wrong</h2>
+      <p>I gave this program 1,680 numbers that 60 people had written on paper forms. It read 1,580 right. These three it read wrong, and it was 99 % sure each time.</p>
+    </div>
+    <table>
+      <thead><tr><th>On paper</th><th>Read as</th></tr></thead>
+      <tbody>
+        <tr><td><img src="examples/75434.png" width="253" height="85" alt="75434, written with a thick pen"></td><td><mark>9</mark>5434</td></tr>
+        <tr><td><img src="examples/66.png" width="108" height="78" alt="66, the second 6 nearly closed"></td><td>6<mark>0</mark></td></tr>
+        <tr><td><img src="examples/793094.png" width="275" height="86" alt="793094, the first 9 open at the side"></td><td>7<mark>7</mark>3094</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <p>So a person looks at every number under 98 %, and at every number with a digit too many or too few. That is one in ten.</p>
+      <p>Even then 23 of the 100 wrong ones slip through. Amounts need a second check, such as the total at the bottom of the form.</p>
+    </div>
+  </section>
+
+  <section class="offer">
+    <h2>Do you get forms like that?</h2>
+    <div>
+      <p>I build the page where the program fills in what it can read and your staff check the rest. From $300 for one kind of form.</p>
+      <a class="go" href="https://fardanahmed.github.io/paper-forms-to-data/">Paper forms to data</a>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <p>Made by <a href="https://fardanahmed.github.io/">Fardan Ahmed Khan</a>. <a href="https://github.com/fardanahmed/handwritten-numbers">The test and the code</a></p>
+  <p>What you write stays on your screen. The program knows only the digits 0 to 9 and takes a letter for one of them. Of 868 numbers written with a pen on a tablet it read 789 right.</p>
+  <p>The program is PP-OCRv6 by PaddleOCR (<a href="digits.LICENSE.txt">licence</a>), cut down to digits. The numbers on paper are from NIST Special Database 19. The ones it shows come from <a href="https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits">Alpaydin and Alimoglu</a>, CC BY 4.0.</p>
+</footer>
 </html>
