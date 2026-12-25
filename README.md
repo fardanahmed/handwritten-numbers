@@ -13,7 +13,7 @@ On a paper form the numbers matter most: a phone number, a date, an amount. This
 
 Where a reader wrote other signs, spaces above all, they are taken out before counting. A first version of this page did that for Tesseract only and gave TrOCR no digits-only run. It had TrOCR at 32 %, which was unfair to it.
 
-**Tesseract is not made for handwriting, and it shows.** I gave it a second chance on 560 of the numbers with nine other settings of size and page mode. The best one got 24 % right.
+**Tesseract is not made for handwriting, and it shows.** It ran as tesseract.js 7 with its English model. I gave it a second chance on 560 of the numbers with nine other settings of size and page mode. The best one got 24 % right. That try is not in the scripts here.
 
 **Telling the reader "digits only" is free and helps.** The model gives every sign a score at each step. `answer()` in `read.py` drops all columns but the ten digits before it takes the best one. So `C529` becomes 6529. Taking the C out afterwards would leave 529. That repaired 12 numbers.
 
@@ -30,7 +30,7 @@ Where a reader wrote other signs, spaces above all, they are taken out before co
 | less than 98 % sure, or the wrong number of digits | 167 | 23 |
 | less than 99 % sure, or the wrong number of digits | 210 | 17 |
 
-So a person looks at one number in ten and 23 of 1,680 are still wrong. Being sure is no proof: nine of the 100 mistakes came with more than 99.9 %. For an amount or a patient's number I would add a second check, a sum or a list to compare with.
+So a person looks at one number in ten and 23 of 1,680 are still wrong. Being sure is no proof: nine of the 100 mistakes came with more than 99.9 %. The limits were chosen on the same 1,680 numbers, so on other forms they will do a little worse. For an amount or a patient's number I would add a second check, a sum or a list to compare with.
 
 **The mistakes come from few people.** 26 of the 60 forms were read without one. 23 of the 100 mistakes are on a single form, written with a pen that was running dry. I looked at all 100: in 6 the writer made the slip, in 5 the box is empty. The others are misread.
 
@@ -55,6 +55,7 @@ python test_read.py
 - All 60 writers are from the USA. A 1 or a 7 looks different elsewhere.
 - Numbers only. Handwritten names and words are a different test.
 - TrOCR learned on lines of text, not on single numbers.
+- The Tesseract command line and other models for it were not tried.
 - Paid services were not tested.
 
 ## Where the forms come from
