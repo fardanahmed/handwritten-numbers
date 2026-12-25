@@ -10,6 +10,11 @@ let strokes = [];
 let current;
 let waiting;
 let reader;
+let examples;
+let shown = 0;
+// What the writer of the example meant. Of your own number nobody knows it.
+let meant;
+const EMPTY = [...said.children].map((line) => ['', line.textContent]);
 // Goes up with every new stroke and with "Clear", so that a late answer to an old number is dropped.
 let turn = 0;
 
@@ -55,8 +60,11 @@ async function read() {
     said.style.setProperty('--digits', Math.max(4, text.length));
     // Never 100 %: it isn't.
     const percent = Math.min(99, Math.floor(sure * 100));
-    const last = sure >= SURE ? ['then', 'Nobody would check this one. Is it right?'] : ['then look', 'A person should look at this one.'];
-    say(['', 'It read'], ['number', text], ['sure', sure >= SURE ? `${percent} % sure.` : `Only ${percent} % sure.`], last);
+    const lines = [['', 'It read'], ['number', text]];
+    if (sure < SURE) lines.push(['sure', `Only ${percent} % sure.`], ['then', 'Under 98 %, so a person should look at this one.']);
+    else lines.push(['sure', `${percent} % sure.`], ['then', meant ? 'Nobody would check this one.' : 'Nobody would check this one. Is it right?']);
+    if (meant) lines.push(['meant', `${text === meant ? 'Right' : 'Wrong'}: the writer meant ${meant}.`]);
+    say(...lines);
   } catch {
     reader = undefined;
     if (mine === turn) say(['', 'The reader did not load. Write once more to try again.']);
@@ -67,7 +75,9 @@ function begin() {
   clearTimeout(waiting);
   turn++;
   find('.empty').hidden = true;
+  find('.supplied').hidden = !meant;
   find('#clear').hidden = false;
+  find('#clear').textContent = meant ? 'Clear and write your own' : 'Clear';
   start();
 }
 
@@ -76,9 +86,11 @@ function clear() {
   turn++;
   strokes = [];
   current = undefined;
+  meant = undefined;
   find('.empty').hidden = false;
+  find('.supplied').hidden = true;
   find('#clear').hidden = true;
-  say();
+  say(...EMPTY);
   draw();
 }
 
@@ -90,6 +102,8 @@ const at = (event) => {
 paper.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button) return;
   paper.setPointerCapture(event.pointerId);
+  // Your own number begins on an empty line, not on top of the example.
+  if (meant) clear();
   begin();
   current = [at(event)];
   strokes.push(current);
@@ -118,11 +132,14 @@ find('#clear').addEventListener('click', () => {
 
 // A number that somebody wrote on a tablet, drawn the way it was written.
 find('#example').addEventListener('click', async () => {
+  const before = turn;
+  examples ??= await (await fetch('examples.json')).json();
+  if (before !== turn) return;
+  // The first one is the one it reads wrong.
+  const { right, strokes: one } = examples[shown++ % examples.length];
+  meant = right;
   begin();
   const mine = turn;
-  const examples = await (await fetch('examples.json')).json();
-  if (mine !== turn) return;
-  const one = examples[Math.floor(Math.random() * examples.length)];
   const { width, height } = paper.getBoundingClientRect();
   const [wide, high] = [0, 1].map((i) => Math.max(...one.flat().map((point) => point[i])));
   const scale = Math.min((width * 0.7) / wide, (height * 0.4) / high);

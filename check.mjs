@@ -27,18 +27,28 @@ for (const engine of engines) {
     assert(!asked.some((r) => /wasm|onnx/.test(r.url())), 'the reader must not load before somebody writes');
 
     const box = await page.locator('#paper').boundingBox();
-    for (const [first, ...rest] of FOUR_SEVEN) {
-      await page.mouse.move(box.x + first[0], box.y + first[1]);
-      await page.mouse.down();
-      for (const [x, y] of rest) await page.mouse.move(box.x + x, box.y + y, { steps: 5 });
-      await page.mouse.up();
-    }
+    const write = async () => {
+      for (const [first, ...rest] of FOUR_SEVEN) {
+        await page.mouse.move(box.x + first[0], box.y + first[1]);
+        await page.mouse.down();
+        for (const [x, y] of rest) await page.mouse.move(box.x + x, box.y + y, { steps: 5 });
+        await page.mouse.up();
+      }
+    };
+    await write();
     assert.equal(await read(), '47');
 
     await page.click('#clear');
-    assert.equal(await page.locator('#read').textContent(), '');
+    assert.match(await page.locator('#read').textContent(), /^The answer appears here/);
     await page.click('#example');
-    assert.match(await read(), /^\d{4,5}$/);
+    assert.equal(await read(), '1974');
+    assert.match(await page.locator('#read').textContent(), /Wrong: the writer meant 1874/);
+
+    // Writing over the example starts a number of your own.
+    await write();
+    await page.waitForFunction(() => document.querySelector('.number')?.textContent === '47');
+    assert.doesNotMatch(await page.locator('#read').textContent(), /the writer meant/);
+    assert.equal(await page.locator('.supplied').isVisible(), false);
 
     assert(asked.every((r) => r.method() === 'GET' && r.url().startsWith(new URL(address).origin)), 'something left the page');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'wider than the screen');

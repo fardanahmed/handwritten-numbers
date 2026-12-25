@@ -1,5 +1,5 @@
 @font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-:root { --orange: #ffa64d; --ink: #3a1b00; --hint: #7d5a33; --line: #e3d3c0; --pen: #1f3fae; --pale: #fff0dc; --side: clamp(1.25rem, 5vw, 4.5rem); }
+:root { --orange: #ffa64d; --ink: #3a1b00; --hint: #7d5a33; --line: #a88a64; --rule: #e3d3c0; --pen: #1f3fae; --pale: #fff0dc; --side: clamp(1.25rem, 5vw, 4.5rem); }
 * { box-sizing: border-box; margin: 0; }
 body { background: #fff; color: var(--ink); font: 500 1.1875rem/1.5 Archivo, sans-serif; }
 h1, h2 { font-weight: 800; font-stretch: 108%; letter-spacing: -.015em; line-height: 1.06; text-wrap: balance; }
@@ -16,18 +16,18 @@ a:hover, button:hover { text-decoration-thickness: 3px; }
 .field { grid-area: field; position: relative; margin-top: 3.5rem; background: #fff; border-top-left-radius: 1.75rem; overflow: hidden; }
 .field::before { content: ""; position: absolute; inset: auto 12% 32% 12%; height: 2px; background: var(--line); }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--pen); touch-action: none; cursor: crosshair; }
-.empty { position: absolute; left: 12%; right: 12%; bottom: 32%; pointer-events: none; font-size: clamp(1.1875rem, 1.9vw, 1.6875rem); line-height: 1.3; color: var(--hint); padding-bottom: 1rem; }
-.empty button { position: absolute; top: 100%; left: 0; margin-top: .4rem; font-size: 1.1875rem; color: var(--ink); pointer-events: auto; }
+.empty, .supplied { position: absolute; left: 12%; right: 0; top: 68%; padding-top: 1rem; pointer-events: none; font-size: clamp(1.1875rem, 1.9vw, 1.6875rem); line-height: 1.3; color: var(--hint); }
+.empty button { margin-top: .2rem; font-size: 1.1875rem; color: var(--ink); pointer-events: auto; }
 .empty i { font-style: normal; }
-.empty[hidden] { display: none; }
+[hidden] { display: none !important; }
 #clear { position: absolute; top: 1.5rem; right: 3rem; font-size: 1.3rem; }
 
 #read { grid-area: read; container-type: inline-size; padding: 3.5rem 1.5rem 0 var(--side); }
 #read .number { --size: min(8rem, 138cqi / var(--digits)); font-size: var(--size); font-weight: 800; font-stretch: 122%; letter-spacing: -.02em; line-height: 1; margin: .05em 0 .08em -.05em; }
 #read .sure { font-size: clamp(1.6rem, 2.7vw, 2.5rem); font-weight: 800; line-height: 1.1; }
 #read .then { font-size: 1.3rem; margin-top: .7rem; text-wrap: balance; }
-#read .look { display: inline-block; margin-left: -.6rem; padding: .3em .6rem .35em; background: #fff; font-weight: 800; }
-#read :first-child { font-size: 1.4rem; font-weight: 600; }
+#read .meant { font-size: clamp(1.3rem, 1.8vw, 1.625rem); font-weight: 800; margin-top: .9rem; }
+#read p:first-child { font-size: 1.4rem; font-weight: 600; }
 
 .wrong, .offer { display: grid; grid-template-columns: 40.3% 1fr; padding-block: clamp(3.5rem, 7vw, 6rem); }
 .wrong { background: var(--pale); grid-template-rows: auto 1fr; }
@@ -42,11 +42,14 @@ td { padding: 0 0 1.25rem; font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 800
 /* The boxes of the paper form, printed frame and all. */
 img { display: block; box-sizing: content-box; width: auto; height: clamp(3.4rem, 5.4vw, 5rem); padding: .5rem .9rem; border: 2px solid var(--ink); background: #fff; }
 td:first-child { width: clamp(11.6rem, 21vw, 20rem); }
+td p { margin-top: .5rem; font: 500 1.0625rem/1.3 Archivo, sans-serif; letter-spacing: 0; }
+td { vertical-align: top; }
+td + td { line-height: calc(clamp(3.4rem, 5.4vw, 5rem) + 1rem + 4px); }
 mark { background: var(--orange); color: inherit; padding: 0 .04em; }
 .go { display: inline-block; margin-top: 1.75rem; padding: .9rem 1.6rem; border-radius: .6rem; background: var(--orange); font-weight: 700; text-decoration: none; transition: background .15s, transform .15s; }
 .go:hover { background: #ff9430; transform: translateY(-2px); }
 .go:active { transform: none; }
-footer { padding: 2.5rem var(--side); border-top: 2px solid var(--line); font-size: 1rem; }
+footer { padding: 2.5rem var(--side); border-top: 2px solid var(--rule); font-size: 1rem; }
 footer p { max-width: 48rem; }
 footer p + p { margin-top: .75rem; color: #6a3708; }
 
@@ -55,7 +58,9 @@ footer p + p { margin-top: .75rem; color: #6a3708; }
   .try { grid-template: "ask" auto "field" minmax(18rem, 23rem) "read" 1fr / 100%; height: auto; min-height: calc(100svh - 2.5rem); max-height: none; }
   .try h1 { padding: 1.6rem 1.25rem 1.4rem; }
   .field { margin: 0; border-radius: 0; }
-  .field::before, .empty { left: 1.25rem; right: 1.25rem; bottom: 28%; }
+  .field::before { inset: auto 1.25rem 28%; }
+  .empty, .supplied { left: 1.25rem; top: 72%; padding-top: .7rem; }
+  .empty button { padding: .2rem 0 .5rem; }
   #clear { top: .6rem; right: 1.25rem; font-size: 1.125rem; }
   #read { padding: 1.25rem 1.25rem 2rem; min-height: 15rem; }
   #read .number { --size: min(5.75rem, 138cqi / var(--digits)); }
@@ -65,6 +70,7 @@ footer p + p { margin-top: .75rem; color: #6a3708; }
   .wrong table + div p:first-child { margin-top: 0; }
   td { font-size: 1.75rem; }
   img { height: 3rem; padding: .45rem .7rem; }
+  td + td { line-height: calc(3.9rem + 4px); }
   th + th, td + td { padding-left: 1.1rem; }
   td:first-child { width: 11.4rem; }
   .wrong > div, .offer > h2, .offer > div { padding: 0 1.25rem; }
