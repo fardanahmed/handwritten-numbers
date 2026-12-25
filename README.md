@@ -1,0 +1,61 @@
+# Can free software read handwritten numbers?
+
+On a paper form the numbers matter most: a phone number, a date, an amount. This repository takes 60 real forms filled in by hand by 60 people in the USA, cuts out the 28 number boxes of each, and lets three free programs read them on an ordinary computer without a graphics card. That makes 1,680 numbers: 1,500 with two to six digits, and 180 times the row 0123456789. A number counts as right only when every digit is.
+
+| Reader | Right, of 1,680 | |
+|---|---|---|
+| PP-OCRv6 small, digits only | 1,580 | 94 % |
+| PP-OCRv6 small, all signs allowed | 1,552 | 92 % |
+| TrOCR small, made for handwriting | 537 | 32 % |
+| Tesseract, digits only | 307 | 18 % |
+| Tesseract, all signs allowed | 242 | 14 % |
+
+**Tesseract is not made for handwriting, and it shows.** I gave it a second chance on 560 of the numbers with nine other settings of size and page mode. The best one got 24 % right.
+
+**Telling the reader "digits only" is free and helps.** The model gives every sign a score at each step. `answer()` in `read.py` drops all columns but the ten digits before it takes the best one. That repaired 28 numbers.
+
+## Who has to look at what
+
+94 % right means 100 wrong numbers, and nobody knows which. The reader also says how sure it is, so a person can check the doubtful ones:
+
+| A person looks at | How many | Wrong ones that slip through |
+|---|---|---|
+| nothing | 0 | 100 |
+| what is empty | 10 | 90 |
+| less than 95 % sure | 102 | 47 |
+| less than 98 % sure | 161 | 29 |
+| less than 98 % sure, or the wrong number of digits | 167 | 23 |
+| less than 99 % sure, or the wrong number of digits | 210 | 17 |
+
+So a person looks at one number in ten and 23 of 1,680 are still wrong. Being sure is no proof: nine of the 100 mistakes came with more than 99.9 %. For an amount or a patient's number I would add a second check, a sum or a list to compare with.
+
+**The mistakes come from few people.** 26 of the 60 forms were read without one. 23 of the 100 mistakes are on a single form, written with a pen that was running dry. I looked at all 100: in 6 the writer made the slip, in 5 the box is empty. The others are misread.
+
+## Run it
+
+```
+python -m venv venv && . venv/bin/activate
+pip install -r requirements.txt
+npm ci
+python get.py                            # fetches 60 forms from NIST, about 14 MB
+python cut.py                            # cuts out the boxes
+python read.py PP-OCRv6_rec_small tight
+node tesseract.mjs
+python trocr.py
+python score.py                          # writes results.json
+python test_read.py
+```
+
+## Limits
+
+- The forms are clean scans in black and white, one number to a box. Photos, stamps and crossed-out digits are harder.
+- All 60 writers are from the USA. A 1 or a 7 looks different elsewhere.
+- Numbers only. Handwritten names and words are a different test.
+- TrOCR ran with all signs allowed. It learned on lines of text, not on single numbers.
+- Paid services were not tested.
+
+## Where the forms come from
+
+Patricia A. Flanagan (2016), NIST Handprinted Forms and Characters, NIST Special Database 19, National Institute of Standards and Technology, [doi.org/10.18434/T4H01C](https://doi.org/10.18434/T4H01C). The forms belong to that database, so neither pictures nor answers are in here. `results.json` has the counts and the names of the fields that were read wrong. One of the 60 file names points to the wrong list of answers; `score.py` finds that by itself.
+
+AI tools helped me write the code and this text. The code is under the MIT License.
