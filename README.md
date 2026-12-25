@@ -30,7 +30,7 @@ Where a reader wrote other signs, spaces above all, they are taken out before co
 | less than 98 % sure, or the wrong number of digits | 167 | 23 |
 | less than 99 % sure, or the wrong number of digits | 210 | 17 |
 
-So a person looks at one number in ten and 23 of 1,680 are still wrong. Being sure is no proof: nine of the 100 mistakes came with more than 99.9 %. The limits were chosen on the same 1,680 numbers, so on other forms they will do a little worse. For an amount or a patient's number I would add a second check, a sum or a list to compare with.
+So a person looks at one number in ten and 23 of 1,680 are still wrong. Being sure is no proof: nine of the 100 mistakes came with more than 99.9 %. The limits were chosen on the same 1,680 numbers, so on other forms they may do worse. For an amount or a patient's number I would add a second check, a sum or a list to compare with.
 
 **The mistakes come from few people.** 26 of the 60 forms were read without one. 23 of the 100 mistakes are on a single form, written with a pen that was running dry. I looked at all 100: in 6 the writer made the slip, in 5 the box is empty. The others are misread.
 
