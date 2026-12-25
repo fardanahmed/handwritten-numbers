@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a program read your handwritten numbers? Try it</title>
+<meta name="description" content="Write a number with your finger or the mouse. A free program in your browser reads it and says how sure it is. Nothing you write is sent anywhere.">
+<link rel="canonical" href="https://fardanahmed.github.io/handwritten-numbers/">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+
+<main>
+  <h1>Write a number. Can a program read it?</h1>
+  <p>Use your finger, a pen or the mouse.</p>
+  <canvas id="paper" aria-label="Field to write a number in"></canvas>
+  <p>
+    <button id="clear" type="button">Clear</button>
+    <button id="example" type="button">Write one for me</button>
+  </p>
+  <p id="read" role="status">The reader starts with your first stroke, about 10 MB.</p>
+  <p>
+    I gave the same program 1,680 numbers from 60 paper forms. It read 1,580 of them right.
+    <a href="https://github.com/fardanahmed/handwritten-numbers">How I tested it</a>
+  </p>
+  <p>Do you get paper forms like that? <a href="https://fardanahmed.github.io/paper-forms-to-data/">I turn them into data.</a></p>
+  <p>It knows only digits, and takes a letter for the digit that looks most like it. What you write stays in this tab.</p>
+</main>
+</html>

@@ -2,6 +2,8 @@ numpy==2.5.5
 onnxruntime==1.32.0
 opencv-python-headless==5.1.0.95
 rapidocr==3.10.1
+# only for digits_model.py
+onnx==1.24.0
 # only for trocr.py
 pillow==13.0.0
 sentencepiece==0.2.3

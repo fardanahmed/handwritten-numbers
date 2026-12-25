@@ -1,1 +1,14 @@
-{ "private": true, "type": "module", "dependencies": { "tesseract.js": "7.0.0" } }
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
