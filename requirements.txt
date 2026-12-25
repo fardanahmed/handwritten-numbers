@@ -7,3 +7,6 @@ pillow==13.0.0
 sentencepiece==0.2.3
 torch==2.16.0
 transformers==5.27.1
+# only for describe.py and its test
+jsonschema==4.26.0
+mlcroissant==1.1.1

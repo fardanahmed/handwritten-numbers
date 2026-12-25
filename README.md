@@ -49,6 +49,25 @@ python score.py                          # writes results.json
 python test_read.py
 ```
 
+## The readings, ready to load
+
+`readings.json` has what each of the six runs read in each of the 1,680 boxes, whether it was right, and how sure it said it was. [`croissant.json`](croissant.json) describes it in [Croissant](https://docs.mlcommons.org/croissant/), a format that machine learning tools load data from:
+
+```python
+import mlcroissant  # 1.1.1
+data = mlcroissant.Dataset('https://raw.githubusercontent.com/fardanahmed/handwritten-numbers/main/croissant.json')
+for row in data.records('readings'):
+    ...  # {'readings/box': b'f0068_00-03', 'readings/reader': b'PP-OCRv6_rec_small-tight-digits', 'readings/read': b'0123456789', 'readings/right': True, ...}
+```
+
+The same file passes the [Bioschemas Dataset profile](https://bioschemas.org/profiles/Dataset/1.0-RELEASE), which the life sciences use to make data findable. `test_describe.py` checks it against both on every change, and counts the scores above again from what was loaded. Three things in mlcroissant 1.1.1 got in the way:
+
+- **Zeros at the front get lost in a CSV.** It reads `0123` as `123`, although the field says Text. That changed 1,832 of the 10,080 readings without a word. A JSON file keeps them, JSON Lines doesn't. ([Known for CSV](https://github.com/mlcommons/croissant/issues/1068).)
+- **A keyword can't be a defined term.** Bioschemas asks for one and Croissant 1.1 allows it, but mlcroissant refuses the file. The web address of the term passes both, so that is what stands there.
+- **The address of a profile can't be a link.** `conformsTo` has to be plain text, or the file is refused. Tools that read the description as RDF see the address, but not a link. ([Reported](https://github.com/mlcommons/croissant/issues/1047) by somebody else.)
+
+`python describe.py` writes both files again after the steps above.
+
 ## Limits
 
 - The forms are clean scans in black and white, one number to a box. Photos, stamps and crossed-out digits are harder.
@@ -62,4 +81,4 @@ python test_read.py
 
 Patricia A. Flanagan (2016), NIST Handprinted Forms and Characters, NIST Special Database 19, National Institute of Standards and Technology, [doi.org/10.18434/T4H01C](https://doi.org/10.18434/T4H01C). The forms belong to that database, so neither pictures nor answers are in here. `results.json` has the counts and the names of the fields that were read wrong. One of the 60 file names points to the wrong list of answers; `score.py` finds that by itself.
 
-AI tools helped me write the code and this text. The code is under the MIT License.
+AI tools helped me write the code and this text. The code and the readings are under the MIT License.
