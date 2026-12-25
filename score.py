@@ -34,7 +34,9 @@ for reader, read in readings.items():
 best = max(readings, key=lambda reader: report['right'][reader])
 for limit in (0, 0.9, 0.95, 0.98, 0.99):
     for length in (False, True):
-        taken = [n for n in right if readings[best][n][0] and readings[best][n][1] >= limit and (not length or len(readings[best][n][0]) == len(right[n]))]
+        taken = [n for n in right if readings[best][n][0] and readings[best][n][1] >= limit]
+        if length:
+            taken = [n for n in taken if len(readings[best][n][0]) == len(right[n])]
         row = {'look at': len(right) - len(taken), 'wrong left': sum(readings[best][n][0] != right[n] for n in taken)}
         report['person'][f'{limit}{" and the right length" if length else ""}'] = row
         print(best, limit, 'length too' if length else '', row)
