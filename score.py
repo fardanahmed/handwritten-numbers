@@ -1,8 +1,11 @@
 """Compares every reading with what the form asked for, and counts what a person still has to look at. Writes results.json."""
 import json
+import re
 from pathlib import Path
 
 readings = {file.stem.removeprefix('read-'): json.loads(file.read_text('utf-8')) for file in sorted(Path('data').glob('read-*.json'))}
+# "949 548" is the right number with a space in it, so whatever is not a digit goes, for every reader alike.
+readings = {reader: {name: [re.sub('[^0-9]', '', text), sure] for name, (text, sure) in read.items()} for reader, read in readings.items()}
 lists = {}
 for file in sorted(Path('data/answers').glob('ref_*.txt')):
     lines = [line.split() for line in file.read_text().splitlines()]

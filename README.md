@@ -5,14 +5,16 @@ On a paper form the numbers matter most: a phone number, a date, an amount. This
 | Reader | Right, of 1,680 | |
 |---|---|---|
 | PP-OCRv6 small, digits only | 1,580 | 94 % |
-| PP-OCRv6 small, all signs allowed | 1,552 | 92 % |
-| TrOCR small, made for handwriting | 537 | 32 % |
+| PP-OCRv6 small, all signs allowed | 1,568 | 93 % |
+| TrOCR small, made for handwriting, all signs allowed | 1,130 | 67 % |
 | Tesseract, digits only | 307 | 18 % |
-| Tesseract, all signs allowed | 242 | 14 % |
+| Tesseract, all signs allowed | 252 | 15 % |
+
+Where a reader wrote other signs, spaces above all, they are taken out before counting. A first version of this page did that for Tesseract only and had TrOCR at 32 %, which was unfair to it.
 
 **Tesseract is not made for handwriting, and it shows.** I gave it a second chance on 560 of the numbers with nine other settings of size and page mode. The best one got 24 % right.
 
-**Telling the reader "digits only" is free and helps.** The model gives every sign a score at each step. `answer()` in `read.py` drops all columns but the ten digits before it takes the best one. That repaired 28 numbers.
+**Telling the reader "digits only" is free and helps.** The model gives every sign a score at each step. `answer()` in `read.py` drops all columns but the ten digits before it takes the best one. So `C529` becomes 6529. Taking the C out afterwards would leave 529. That repaired 12 numbers.
 
 ## Who has to look at what
 
@@ -51,7 +53,7 @@ python test_read.py
 - The forms are clean scans in black and white, one number to a box. Photos, stamps and crossed-out digits are harder.
 - All 60 writers are from the USA. A 1 or a 7 looks different elsewhere.
 - Numbers only. Handwritten names and words are a different test.
-- TrOCR ran with all signs allowed. It learned on lines of text, not on single numbers.
+- TrOCR learned on lines of text, not on single numbers.
 - Paid services were not tested.
 
 ## Where the forms come from
