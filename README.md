@@ -63,7 +63,7 @@ for row in data.records('readings'):
 The same file passes the [Bioschemas Dataset profile](https://bioschemas.org/profiles/Dataset/1.0-RELEASE), which the life sciences use to make data findable. `test_describe.py` checks it against both on every change, and counts the scores above again from what was loaded. Three things in mlcroissant 1.1.1 got in the way:
 
 - **Zeros at the front get lost in a CSV.** It reads `0123` as `123`, although the field says Text. That changed 1,832 of the 10,080 readings without a word. A JSON file keeps them, JSON Lines doesn't. ([Known for CSV](https://github.com/mlcommons/croissant/issues/1068).)
-- **A keyword can't be a defined term.** Bioschemas asks for one and Croissant 1.1 allows it, but mlcroissant refuses the file. The web address of the term passes both, so that is what stands there.
+- **A keyword can't be a defined term.** Bioschemas would rather have one and Croissant 1.1 allows it, but mlcroissant refuses the file. The web address of the term passes both, so that is what stands there.
 - **The address of a profile can't be a link.** `conformsTo` has to be plain text, or the file is refused. Tools that read the description as RDF see the address, but not a link. ([Reported](https://github.com/mlcommons/croissant/issues/1047) by somebody else.)
 
 `python describe.py` writes both files again after the steps above.
