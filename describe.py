@@ -31,7 +31,7 @@ def description():
         # Two plain strings. As links, which RDF tools would need, mlcroissant 1.1.1 refuses the file (mlcommons/croissant issue 1047).
         'conformsTo': ['http://mlcommons.org/croissant/1.1', 'https://bioschemas.org/profiles/Dataset/1.0-RELEASE'],
         'name': 'handwritten-numbers',
-        'description': 'What three free programs, each with two settings, read in 1,680 handwritten numbers on 60 forms, whether it was right, and how sure they said they were. The forms and their answers stay at NIST.',
+        'description': 'What three free programs, each with two settings, read in 1,680 handwritten numbers on 60 forms, whether it was right, and how sure they said they were. The forms and the files with the answers stay at NIST.',
         'identifier': REPOSITORY,
         'url': REPOSITORY,
         'license': 'https://opensource.org/license/mit',

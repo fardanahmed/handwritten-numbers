@@ -79,6 +79,6 @@ The same file passes the [Bioschemas Dataset profile](https://bioschemas.org/pro
 
 ## Where the forms come from
 
-Patricia A. Flanagan (2016), NIST Handprinted Forms and Characters, NIST Special Database 19, National Institute of Standards and Technology, [doi.org/10.18434/T4H01C](https://doi.org/10.18434/T4H01C). The forms belong to that database, so neither pictures nor answers are in here. `results.json` has the counts and the names of the fields that were read wrong. One of the 60 file names points to the wrong list of answers; `score.py` finds that by itself.
+Patricia A. Flanagan (2016), NIST Handprinted Forms and Characters, NIST Special Database 19, National Institute of Standards and Technology, [doi.org/10.18434/T4H01C](https://doi.org/10.18434/T4H01C). The forms belong to that database, so neither the pictures nor its files with the answers are in here. Where `readings.json` says a reading is right, that reading is the answer. `results.json` has the counts and the names of the fields that were read wrong. One of the 60 file names points to the wrong list of answers; `score.py` finds that by itself.
 
 AI tools helped me write the code and this text. The code and the readings are under the MIT License.
