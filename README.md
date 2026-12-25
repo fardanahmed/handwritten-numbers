@@ -6,11 +6,12 @@ On a paper form the numbers matter most: a phone number, a date, an amount. This
 |---|---|---|
 | PP-OCRv6 small, digits only | 1,580 | 94 % |
 | PP-OCRv6 small, all signs allowed | 1,568 | 93 % |
-| TrOCR small, made for handwriting, all signs allowed | 1,130 | 67 % |
+| TrOCR small, made for handwriting, digits only | 1,344 | 80 % |
+| TrOCR small, all signs allowed | 1,130 | 67 % |
 | Tesseract, digits only | 307 | 18 % |
 | Tesseract, all signs allowed | 252 | 15 % |
 
-Where a reader wrote other signs, spaces above all, they are taken out before counting. A first version of this page did that for Tesseract only and had TrOCR at 32 %, which was unfair to it.
+Where a reader wrote other signs, spaces above all, they are taken out before counting. A first version of this page did that for Tesseract only and gave TrOCR no digits-only run. It had TrOCR at 32 %, which was unfair to it.
 
 **Tesseract is not made for handwriting, and it shows.** I gave it a second chance on 560 of the numbers with nine other settings of size and page mode. The best one got 24 % right.
 
